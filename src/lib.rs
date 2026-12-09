@@ -351,6 +351,33 @@ export!(PhpParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        PhpParser::process(source.to_string(), "php".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        PhpParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("example.php", "", "php"),
+            ("example.phtml", "", "php"),
+            ("example.php8", "", "php"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "php",
+        language_ids: ["php"],
+        samples: [
+            &PhpParser::example("php".to_string()).old,
+            &PhpParser::example("php".to_string()).new,
+        ],
+        exported_grammar_id: PhpParser::grammar_id,
+        exported_language_ids: PhpParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
